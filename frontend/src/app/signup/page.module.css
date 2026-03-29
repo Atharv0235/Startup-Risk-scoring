@@ -1,0 +1,292 @@
+.pageContainer {
+    min-height: 100vh;
+    background-color: #050505;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    font-family: 'Inter', sans-serif;
+    background-image: radial-gradient(circle at 50% -20%, rgba(0,253,193,0.15) 0%, transparent 60%);
+}
+
+.splitCard {
+    display: flex;
+    width: 100%;
+    max-width: 1000px;
+    height: 700px;
+    background: #ffffff;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 40px 80px -20px rgba(0,0,0,0.8);
+}
+
+.leftPanel {
+    flex: 1;
+    background-color: #0d1a24;
+    background-image: 
+        linear-gradient(to right, rgba(13,26,36,0.5), rgba(0,0,0,0.8)), 
+        url('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=2670&auto=format&fit=crop');
+    background-size: cover;
+    background-position: left center;
+    color: white;
+    padding: 4rem 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+}
+
+.leftPanel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 100px rgba(0,0,0,0.5);
+}
+
+.brandingContent {
+    position: relative;
+    z-index: 2;
+}
+
+.title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    letter-spacing: -0.03em;
+}
+
+.subtitle {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.6;
+    max-width: 90%;
+}
+
+.rightPanel {
+    flex: 1.1;
+    background: #ffffff;
+    padding: 4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: #111;
+}
+
+.formContainer {
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto;
+    animation: fadeIn 0.4s ease-out forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.formTitle {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 2rem;
+    text-align: left;
+    letter-spacing: -0.04em;
+}
+
+.formSubtitle {
+    text-align: left;
+    color: #666;
+    margin-bottom: 2rem;
+    margin-top: -1.5rem;
+    font-size: 0.95rem;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.inputRow {
+    display: flex;
+    gap: 1rem;
+}
+
+.input {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.2s;
+    background: #f9fafb;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+.input:focus {
+    border-color: #000;
+    background: #ffffff;
+    box-shadow: 0 0 0 1px #000;
+}
+
+.submitBtn {
+    margin-top: 1rem;
+    background: #000;
+    color: #fff;
+    font-weight: 600;
+    padding: 1.25rem;
+    border-radius: 0.5rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 1rem;
+    width: 100%;
+}
+
+.submitBtn:hover {
+    background: #222;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.loginLink {
+    margin-top: 2rem;
+    text-align: center;
+    color: #666;
+    font-size: 0.95rem;
+}
+
+.loginLink a {
+    color: #000;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.loginLink a:hover {
+    text-decoration: underline;
+}
+
+/* Upload Step CSS */
+.uploadGrid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.uploadGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.uploadLabel {
+    font-weight: 700;
+    color: #111;
+    font-size: 0.95rem;
+}
+
+.uploadSub {
+    font-weight: 400;
+    color: #6b7280;
+    font-size: 0.85rem;
+    margin-left: 0.25rem;
+}
+
+.uploadBoxWrapper {
+    display: flex;
+    align-items: center;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background: #f9fafb;
+    height: 3.25rem;
+    transition: border-color 0.2s;
+}
+
+.uploadBoxWrapper:focus-within, .uploadBoxWrapper:hover {
+    border-color: #00fdc1;
+}
+
+.fileNameDisplay {
+    flex: 1;
+    padding: 0 1rem;
+    color: #9ca3af;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fileSelected {
+    color: #111;
+    font-weight: 500;
+}
+
+.hiddenInput {
+    display: none;
+}
+
+.importBtn {
+    background: #000;
+    color: #fff;
+    padding: 0 1.5rem;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    border-left: 1px solid #e5e7eb;
+}
+
+.importBtn:hover {
+    background: #222;
+}
+
+.btnRow {
+    display: flex;
+    gap: 1rem;
+}
+
+.backBtn {
+    flex: 1;
+    background: #ffffff;
+    color: #111;
+    font-weight: 600;
+    padding: 1.25rem;
+    border-radius: 0.5rem;
+    border: 1px solid #e5e7eb;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.backBtn:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+}
+
+.btnRow .submitBtn {
+    flex: 2;
+    margin-top: 0;
+}
+
+@media (max-width: 768px) {
+    .splitCard {
+        flex-direction: column;
+        height: auto;
+        min-height: 800px;
+    }
+    .leftPanel {
+        padding: 3rem 2rem;
+    }
+    .rightPanel {
+        padding: 3rem 2rem;
+    }
+}

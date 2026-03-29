@@ -1,0 +1,70 @@
+import pandas as pd
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import classification_report
+
+# Load data
+df = pd.read_csv("data/processed/org_features.csv")
+
+# Encode stage
+df["stage_encoded"] = df["stage"].map({
+    "Seed": 0,
+    "Series A": 1,
+    "Series B": 2
+})
+
+# Features & target
+X = df[
+    [
+        "attrition_risk",
+        "execution_velocity",
+        "pipeline_velocity",
+        "stage_encoded"
+    ]
+]
+
+y = df["risk_label"]
+
+# Train-test split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y
+)
+
+# Scale
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+# Model (balanced)
+model = LogisticRegression(
+    max_iter=1000,
+    class_weight="balanced"
+)
+
+model.fit(X_train_scaled, y_train)
+
+# Evaluate
+y_pred = model.predict(X_test_scaled)
+
+print("Organizational Risk Model")
+print(classification_report(y_test, y_pred))
+
+def get_org_risk(model, X_sample):
+    """
+    Returns organizational risk probability (0–1)
+    """
+    return model.predict_proba(X_sample)[0][1]
+
+# Feature impact
+importance = pd.DataFrame({
+    "feature": X.columns,
+    "coefficient": model.coef_[0]
+}).sort_values(by="coefficient", ascending=False)
+
+print("\nFeature impact on organizational risk:")
+print(importance)

@@ -1,0 +1,242 @@
+/* Shared CSS for Founder and Investor sign-in pages */
+
+.pageContainer {
+    min-height: 100vh;
+    background-color: #050505;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    font-family: 'Inter', sans-serif;
+    background-image: radial-gradient(circle at 50% -20%, rgba(0,253,193,0.12) 0%, transparent 60%);
+}
+
+.splitCard {
+    display: flex;
+    width: 100%;
+    max-width: 1000px;
+    height: 600px;
+    background: #0f1117;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.04), 0 40px 80px -20px rgba(0,0,0,0.9), 0 0 60px rgba(0,253,193,0.06);
+}
+
+/* ---- Left Panel ---- */
+.leftPanel {
+    flex: 1;
+    background-color: #0d1a24;
+    background-image:
+        linear-gradient(to right, rgba(13,26,36,0.5), rgba(0,0,0,0.8)),
+        url('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=2670&auto=format&fit=crop');
+    background-size: cover;
+    background-position: left center;
+    color: white;
+    padding: 4rem 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+}
+
+.leftPanelInvestor {
+    background-image:
+        linear-gradient(to right, rgba(10, 14, 30, 0.6), rgba(0,0,0,0.85)),
+        url('https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?q=80&w=2670&auto=format&fit=crop');
+}
+
+.leftPanel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 100px rgba(0,0,0,0.5);
+}
+
+.brandingContent {
+    position: relative;
+    z-index: 2;
+}
+
+.badge {
+    display: inline-block;
+    background: rgba(0, 253, 193, 0.15);
+    border: 1px solid rgba(0, 253, 193, 0.4);
+    color: #00fdc1;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.85rem;
+    border-radius: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.badgeInvestor {
+    background: rgba(139, 92, 246, 0.15);
+    border-color: rgba(139, 92, 246, 0.4);
+    color: #a78bfa;
+}
+
+.title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    letter-spacing: -0.03em;
+}
+
+.subtitle {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.7;
+    max-width: 90%;
+}
+
+/* ---- Right Panel (dark) ---- */
+.rightPanel {
+    flex: 1.1;
+    background: #0f1117;
+    padding: 4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: #f0f0f0;
+    border-left: 1px solid rgba(255,255,255,0.06);
+}
+
+.formContainer {
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
+    animation: fadeIn 0.4s ease-out forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.formTitle {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 2rem;
+    text-align: left;
+    letter-spacing: -0.04em;
+    color: #ffffff;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+.input {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 0.6rem;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.05);
+    color: #f0f0f0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+.input::placeholder {
+    color: rgba(255,255,255,0.3);
+}
+
+.input:focus {
+    border-color: rgba(0, 253, 193, 0.5);
+    background: rgba(255,255,255,0.08);
+    box-shadow: 0 0 0 3px rgba(0,253,193,0.08);
+}
+
+.submitBtn {
+    margin-top: 0.75rem;
+    background: linear-gradient(135deg, #00fdc1 0%, #00c896 100%);
+    color: #000;
+    font-weight: 700;
+    padding: 1.1rem;
+    border-radius: 0.6rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 1rem;
+    width: 100%;
+    letter-spacing: 0.02em;
+}
+
+.submitBtn:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(0,253,193,0.25);
+}
+
+.submitBtnInvestor {
+    background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+    color: #fff;
+}
+
+.submitBtnInvestor:hover {
+    box-shadow: 0 12px 30px rgba(139,92,246,0.3);
+}
+
+.altLink {
+    margin-top: 1.75rem;
+    text-align: center;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.9rem;
+}
+
+.altLink a {
+    color: #00fdc1;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.altLink a:hover {
+    text-decoration: underline;
+}
+
+.altLinkInvestor {
+    color: #a78bfa !important;
+}
+
+.switchLink {
+    margin-top: 0.75rem;
+    text-align: center;
+    color: rgba(255,255,255,0.25);
+    font-size: 0.82rem;
+}
+
+.switchLink a {
+    color: rgba(255,255,255,0.45);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.switchLink a:hover {
+    color: rgba(255,255,255,0.75);
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .splitCard {
+        flex-direction: column;
+        height: auto;
+        min-height: 700px;
+    }
+    .leftPanel {
+        padding: 3rem 2rem;
+    }
+    .rightPanel {
+        padding: 3rem 2rem;
+    }
+}

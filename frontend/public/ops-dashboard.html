@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sanctuary OS | Operations Console</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&amp;family=Manrope:wght@200..800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              colors: {
+                "on-secondary": "#003827",
+                "inverse-on-surface": "#2b3230",
+                "surface-container-highest": "#303635",
+                "secondary": "#69dbad",
+                "tertiary-fixed": "#a6f2cf",
+                "surface": "#0f1514",
+                "on-primary-fixed-variant": "#004f4f",
+                "outline-variant": "#3e4949",
+                "inverse-surface": "#dee4e1",
+                "surface-bright": "#343a39",
+                "on-error": "#690005",
+                "surface-dim": "#0f1514",
+                "primary-container": "#008080",
+                "tertiary-container": "#358063",
+                "surface-tint": "#76d6d5",
+                "error-container": "#93000a",
+                "secondary-fixed": "#86f8c8",
+                "surface-container-lowest": "#090f0e",
+                "on-tertiary-fixed": "#002115",
+                "on-secondary-fixed-variant": "#005139",
+                "background": "#0f1514",
+                "on-surface": "#dee4e1",
+                "primary-fixed": "#93f2f2",
+                "on-secondary-container": "#003121",
+                "inverse-primary": "#006a6a",
+                "secondary-fixed-dim": "#69dbad",
+                "surface-container-low": "#171d1c",
+                "tertiary-fixed-dim": "#8bd6b4",
+                "on-tertiary-fixed-variant": "#00513a",
+                "on-tertiary": "#003827",
+                "on-error-container": "#ffdad6",
+                "on-background": "#dee4e1",
+                "error": "#ffb4ab",
+                "outline": "#879392",
+                "tertiary": "#8bd6b4",
+                "on-primary-fixed": "#002020",
+                "primary-fixed-dim": "#76d6d5",
+                "on-tertiary-container": "#eafff2",
+                "secondary-container": "#27a37a",
+                "surface-container-high": "#252b2a",
+                "on-surface-variant": "#bdc9c8",
+                "primary": "#76d6d5",
+                "surface-container": "#1b2120",
+                "on-primary": "#003737",
+                "on-secondary-fixed": "#002115",
+                "surface-variant": "#303635",
+                "on-primary-container": "#e3fffe"
+              },
+              fontFamily: {
+                "headline": ["Newsreader"],
+                "body": ["Manrope"],
+                "label": ["Manrope"]
+              },
+              borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+            },
+          },
+        }
+      </script>
+<style>
+        .material-symbols-outlined {
+          font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+          vertical-align: middle;
+        }
+        body {
+            background-color: #0f1514;
+            color: #dee4e1;
+            font-family: 'Manrope', sans-serif;
+        }
+        .serif-text { font-family: 'Newsreader', serif; }
+        .glass-panel {
+            background: rgba(48, 54, 53, 0.6);
+            backdrop-filter: blur(24px);
+        }
+      </style>
+</head>
+<body class="flex min-h-screen">
+<!-- SideNavBar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-[#0f1514] border-r border-[#76d6d5]/10 flex flex-col py-6 z-50">
+<div class="px-8 mb-10">
+<h1 class="text-xl font-serif text-[#76d6d5] serif-text">Sanctuary</h1>
+<p class="text-[0.6875rem] uppercase tracking-[0.05em] text-[#bdc9c8] opacity-70">Ops Console</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center px-8 py-3 text-[#bdc9c8] opacity-70 hover:bg-[#1a2120] hover:text-[#69dbad] transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-4" data-icon="dashboard">dashboard</span>
+<span class="text-sm font-medium">Overview</span>
+</a>
+<a class="flex items-center px-8 py-3 text-[#bdc9c8] opacity-70 hover:bg-[#1a2120] hover:text-[#69dbad] transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-4" data-icon="insights">insights</span>
+<span class="text-sm font-medium">Analytics</span>
+</a>
+<a class="flex items-center px-8 py-3 text-[#76d6d5] bg-[#76d6d5]/10 font-bold border-r-4 border-[#76d6d5] duration-150" href="#">
+<span class="material-symbols-outlined mr-4" data-icon="settings_input_component">settings_input_component</span>
+<span class="text-sm font-medium">Operations</span>
+</a>
+<a class="flex items-center px-8 py-3 text-[#bdc9c8] opacity-70 hover:bg-[#1a2120] hover:text-[#69dbad] transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-4" data-icon="dns">dns</span>
+<span class="text-sm font-medium">Infrastructure</span>
+</a>
+<a class="flex items-center px-8 py-3 text-[#bdc9c8] opacity-70 hover:bg-[#1a2120] hover:text-[#69dbad] transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-4" data-icon="description">description</span>
+<span class="text-sm font-medium">Reports</span>
+</a>
+</nav>
+<div class="mt-auto px-8 space-y-4">
+<div class="flex items-center space-x-3 mb-6">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest overflow-hidden">
+<img alt="Console Admin" data-alt="Minimalist geometric user avatar icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4Ly284NzV1kVFtxkXdr8Btc1yasm6AK559IjUjb5pHqD0OPGYzp2FmbtZCMg_iPpkoKvVWqFuUu4O0ium3MwVcFwpNw1uDTJ1vS85JOkg8En-5EX5Gbq0w6OIHfqevFtahbNU2z3Jcyu0jTIB_WsP2mdZ90Ha-qizLfMDrHImVi7xgZRDbit9PcEWQ3WKoOSfqFnwo7CzvsBjP6nHEd08G6WKnM8TuCemKZYkZ4PYB7otsWCUgWvXVuUpSj3YN4NhyfaJrpSmABix"/>
+</div>
+<div>
+<p class="text-xs font-bold text-on-surface">Admin User</p>
+<p class="text-[10px] text-on-surface-variant">L7 Operations</p>
+</div>
+</div>
+<a class="flex items-center text-[#bdc9c8] opacity-70 hover:text-[#69dbad] transition-all text-sm" href="#">
+<span class="material-symbols-outlined mr-3 text-lg" data-icon="help">help</span> Support
+            </a>
+<a class="flex items-center text-[#bdc9c8] opacity-70 hover:text-[#69dbad] transition-all text-sm" href="#">
+<span class="material-symbols-outlined mr-3 text-lg" data-icon="logout">logout</span> Logout
+            </a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 ml-64 min-h-screen bg-surface flex flex-col">
+<!-- TopAppBar -->
+<header class="w-full h-16 sticky top-0 z-40 bg-[#0f1514] flex justify-between items-center px-8">
+<div class="flex items-center space-x-6">
+<span class="text-2xl font-serif text-[#76d6d5] italic serif-text">Sanctuary OS</span>
+<div class="hidden md:flex items-center bg-surface-container px-4 py-1.5 rounded-full border border-outline-variant/15">
+<span class="material-symbols-outlined text-on-surface-variant text-sm mr-2" data-icon="search">search</span>
+<input class="bg-transparent border-none text-xs focus:ring-0 text-on-surface-variant w-48" placeholder="Search systems..." type="text"/>
+</div>
+</div>
+<div class="flex items-center space-x-6">
+<button class="text-[#bdc9c8] hover:text-[#69dbad] transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="text-[#bdc9c8] hover:text-[#69dbad] transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-primary-container flex items-center justify-center text-[10px] font-bold text-on-primary-container border border-primary/20">
+                    AD
+                </div>
+</div>
+</header>
+<!-- Dashboard Canvas -->
+<div class="p-10 space-y-10">
+<!-- Page Header -->
+<section class="max-w-7xl mx-auto flex justify-between items-end">
+<div>
+<h2 class="text-5xl font-serif text-on-surface serif-text mb-2 tracking-tight">Operations Console</h2>
+<p class="text-on-surface-variant max-w-xl text-lg font-light leading-relaxed">
+                        A real-time telemetry orchestration for organizational health, stability forecasting, and atmospheric monitoring.
+                    </p>
+</div>
+<div class="flex space-x-4">
+<button class="px-6 py-2.5 bg-surface-container-high rounded-xl text-secondary text-sm font-medium border border-outline-variant/15 flex items-center hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-lg mr-2" data-icon="refresh">refresh</span> Resync Your Data
+</button><button class="px-6 py-2.5 bg-surface-container-high rounded-xl text-primary text-sm font-medium border border-outline-variant/15 flex items-center hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-lg mr-2" data-icon="download">download</span> Snapshot
+                    </button>
+<button class="px-6 py-2.5 bg-gradient-to-br from-primary to-primary-container rounded-xl text-on-primary text-sm font-bold flex items-center shadow-lg shadow-primary/10">
+<span class="material-symbols-outlined text-lg mr-2" data-icon="bolt">bolt</span> Deploy Update
+                    </button>
+</div>
+</section>
+<!-- Bento Grid Layout -->
+<div class="max-w-7xl mx-auto grid grid-cols-12 gap-6">
+<!-- Ensemble Survival Score (Large Focus) -->
+<div class="col-span-12 lg:col-span-8 bg-surface-container rounded-xl p-8 relative overflow-hidden flex flex-col justify-between">
+<div class="relative z-10">
+<div class="flex justify-between items-start mb-6">
+<div>
+<h3 class="text-2xl font-serif text-on-surface serif-text">Ensemble Survival Score</h3>
+<p class="text-sm text-on-surface-variant">Forecasting operational stability (Next 12 Months)</p>
+</div>
+<span class="px-4 py-1.5 bg-secondary/10 text-secondary text-[10px] font-bold uppercase tracking-wider rounded-full border border-secondary/20">Optimized</span>
+</div>
+<div class="flex items-baseline space-x-4 mt-8">
+<span class="text-7xl font-serif text-on-surface serif-text tracking-tighter">94.2</span>
+<div class="flex items-center text-secondary">
+<span class="material-symbols-outlined text-lg" data-icon="trending_up">trending_up</span>
+<span class="text-sm font-bold ml-1">+2.4%</span>
+</div>
+</div>
+</div>
+<!-- Abstract Chart Visual Representation -->
+<div class="h-48 mt-12 w-full flex items-end space-x-2">
+<div class="w-full bg-surface-container-low h-24 rounded-t-lg transition-all duration-1000" style="height: 40%"></div>
+<div class="w-full bg-surface-container-low h-24 rounded-t-lg" style="height: 55%"></div>
+<div class="w-full bg-surface-container-low h-24 rounded-t-lg" style="height: 45%"></div>
+<div class="w-full bg-surface-container-low h-24 rounded-t-lg" style="height: 70%"></div>
+<div class="w-full bg-surface-container-low h-24 rounded-t-lg" style="height: 65%"></div>
+<div class="w-full bg-surface-container-low h-24 rounded-t-lg" style="height: 85%"></div>
+<div class="w-full bg-primary/20 h-24 rounded-t-lg border-t-2 border-primary" style="height: 94%"></div>
+</div>
+</div>
+<!-- Critical Burnout Alert -->
+<div class="col-span-12 lg:col-span-4 bg-[#2d0001] border border-error/40 rounded-xl p-8 flex flex-col justify-between shadow-lg shadow-error/5">
+<div>
+<div class="flex items-center space-x-3 mb-6">
+<span class="material-symbols-outlined text-error" data-icon="warning" style="font-variation-settings: 'FILL' 1;">warning</span>
+<h3 class="text-xl font-serif text-on-surface serif-text">Critical Burnout</h3>
+</div>
+<p class="text-on-surface-variant text-sm mb-6 leading-relaxed">
+                            Engineering Cluster Beta shows high cognitive fatigue markers. Velocity is sustaining, but attrition risk is elevated.
+                        </p>
+<div class="space-y-4">
+<div class="flex justify-between items-center">
+<span class="text-xs text-on-surface-variant">Fatigue Index</span>
+<span class="text-xs font-bold text-error">8.2/10</span>
+</div>
+<div class="w-full h-1 bg-black/40 rounded-full overflow-hidden">
+<div class="h-full bg-error w-[82%]"></div>
+</div>
+</div>
+</div>
+<button class="mt-8 w-full py-3 bg-[#e32c2e] text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-[#b52325] transition-all shadow-md shadow-error/20">
+                        Initiate Cool-down
+                    </button>
+</div>
+<!-- Org Attrition -->
+<div class="col-span-12 md:col-span-4 bg-surface-container rounded-xl p-8">
+<h3 class="text-lg font-serif text-on-surface serif-text mb-1">Org Attrition</h3>
+<p class="text-xs text-on-surface-variant mb-6">Annualized Predicted Rate</p>
+<div class="flex items-center justify-between mb-8">
+<div class="text-4xl font-serif text-on-surface serif-text">3.8%</div>
+<div class="p-3 rounded-full bg-secondary/5 border border-secondary/10">
+<span class="material-symbols-outlined text-secondary" data-icon="group_remove">group_remove</span>
+</div>
+</div>
+<div class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold border-t border-outline-variant/10 pt-4 flex justify-between items-center">
+<span>Status: Stable</span>
+<a class="text-primary hover:underline" href="#">Trends</a>
+</div>
+</div>
+<!-- Pipeline Velocity -->
+<div class="col-span-12 md:col-span-4 bg-surface-container rounded-xl p-8">
+<h3 class="text-lg font-serif text-on-surface serif-text mb-1">Pipeline Velocity</h3>
+<p class="text-xs text-on-surface-variant mb-6">Cycle time per unit</p>
+<div class="flex items-center justify-between mb-8">
+<div class="text-4xl font-serif text-on-surface serif-text">4.2d</div>
+<div class="p-3 rounded-full bg-primary/5 border border-primary/10">
+<span class="material-symbols-outlined text-primary" data-icon="speed">speed</span>
+</div>
+</div>
+<div class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold border-t border-outline-variant/10 pt-4 flex justify-between items-center">
+<span>Status: Nominal</span>
+<a class="text-primary hover:underline" href="#">Details</a>
+</div>
+</div>
+<!-- Financial Runway -->
+<div class="col-span-12 md:col-span-4 bg-surface-container-high rounded-xl p-8 border border-outline-variant/10">
+<h3 class="text-lg font-serif text-on-surface serif-text mb-1">Financial Runway</h3>
+<p class="text-xs text-on-surface-variant mb-6">Sustainable liquidity depth</p>
+<div class="flex items-center justify-between mb-8">
+<div class="text-4xl font-serif text-on-surface serif-text">22mo</div>
+<div class="p-3 rounded-full bg-secondary/5 border border-secondary/10">
+<span class="material-symbols-outlined text-secondary" data-icon="payments">payments</span>
+</div>
+</div>
+<div class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold border-t border-outline-variant/10 pt-4 flex justify-between items-center">
+<span>Burn: $240k/mo</span>
+<a class="text-primary hover:underline" href="#">Allocation</a>
+</div>
+</div>
+<!-- Detailed Telemetry List (Substitution for standard list) -->
+<div class="col-span-12 bg-surface-container-lowest rounded-xl p-8 overflow-hidden">
+<div class="flex justify-between items-center mb-10">
+<h4 class="text-xl font-serif text-on-surface serif-text">Sub-System Health Telemetry</h4>
+<div class="flex space-x-2">
+<span class="px-3 py-1 bg-surface-container-highest rounded-full text-[10px] text-on-surface-variant uppercase font-bold">All Domains</span>
+<span class="px-3 py-1 bg-surface-container-highest rounded-full text-[10px] text-on-surface-variant uppercase font-bold">Active Only</span>
+</div>
+</div>
+<div class="space-y-4">
+<!-- Row 1 -->
+<div class="grid grid-cols-12 items-center p-4 rounded-xl hover:bg-surface-container transition-all group">
+<div class="col-span-4 flex items-center space-x-4">
+<div class="w-2 h-2 rounded-full bg-secondary"></div>
+<span class="text-sm font-medium text-on-surface">Data Ingestion Cluster</span>
+</div>
+<div class="col-span-3 text-sm text-on-surface-variant">Processing: 4.2 TB/hr</div>
+<div class="col-span-3">
+<div class="w-32 h-1 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[65%]"></div>
+</div>
+</div>
+<div class="col-span-2 text-right">
+<button class="text-[10px] uppercase font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">Manage</button>
+</div>
+</div>
+<!-- Row 2 -->
+<div class="grid grid-cols-12 items-center p-4 rounded-xl hover:bg-surface-container transition-all group">
+<div class="col-span-4 flex items-center space-x-4">
+<div class="w-2 h-2 rounded-full bg-error animate-pulse"></div>
+<span class="text-sm font-medium text-on-surface">Compliance Sandbox</span>
+</div>
+<div class="col-span-3 text-sm text-on-surface-variant">Lacking Audit Logs</div>
+<div class="col-span-3">
+<div class="w-32 h-1 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-error w-[15%]"></div>
+</div>
+</div>
+<div class="col-span-2 text-right">
+<button class="text-[10px] uppercase font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">Resolve</button>
+</div>
+</div>
+<!-- Row 3 -->
+<div class="grid grid-cols-12 items-center p-4 rounded-xl hover:bg-surface-container transition-all group">
+<div class="col-span-4 flex items-center space-x-4">
+<div class="w-2 h-2 rounded-full bg-secondary"></div>
+<span class="text-sm font-medium text-on-surface">Market Signal Processor</span>
+</div>
+<div class="col-span-3 text-sm text-on-surface-variant">Latency: 12ms</div>
+<div class="col-span-3">
+<div class="w-32 h-1 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-[92%]"></div>
+</div>
+</div>
+<div class="col-span-2 text-right">
+<button class="text-[10px] uppercase font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">Audit</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer / System Status -->
+<footer class="mt-auto p-8 flex justify-between items-center text-[10px] text-on-surface-variant uppercase tracking-[0.1em]">
+<div class="flex items-center space-x-6">
+<span class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-secondary mr-2"></span> System Online</span>
+<span>Version 4.2.0-delta</span>
+<span>Last Sync: 12s ago</span>
+</div>
+<div class="flex items-center space-x-6">
+<a class="hover:text-primary transition-colors" href="#">Privacy</a>
+<a class="hover:text-primary transition-colors" href="#">Infrastructure Log</a>
+<span class="text-[#76d6d5]">© 2026 Sanctuary OS</span>
+</div>
+</footer>
+</main>
+</body></html>

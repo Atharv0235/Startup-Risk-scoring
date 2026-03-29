@@ -1,0 +1,20 @@
+
+      .glass-card {
+        background: rgba(38, 38, 38, 0.7);
+        backdrop-filter: blur(24px);
+        border-top: 0.5px solid rgba(170, 255, 220, 0.2);
+      }
+      .neon-glow {
+        box-shadow: 0 0 48px 0 rgba(0, 234, 178, 0.1);
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 4px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: #0e0e0e;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #262626;
+        border-radius: 10px;
+      }
+    

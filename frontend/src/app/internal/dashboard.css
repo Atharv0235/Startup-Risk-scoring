@@ -1,0 +1,114 @@
+
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* ─── Glass Card ─────────────────────────────────── */
+.glass-card {
+    background: linear-gradient(135deg, rgba(38, 38, 38, 0.7) 0%, rgba(19, 19, 19, 0.8) 100%);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(170, 255, 220, 0.1);
+    transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+}
+.glass-card:hover {
+    box-shadow: 0 0 40px -8px rgba(0, 250, 191, 0.20), 0 8px 32px rgba(0,0,0,0.4);
+    border-top-color: rgba(0, 250, 191, 0.25);
+    transform: translateY(-2px);
+}
+
+/* ─── Neon Glow ──────────────────────────────────── */
+.neo-glow {
+    box-shadow: 0 0 40px -10px rgba(0, 250, 191, 0.15);
+}
+
+/* ─── Entrance Animations ────────────────────────── */
+@keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+/* Cards stagger in */
+.glass-card {
+    animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+aside { animation: fadeIn 0.4s ease both; }
+
+/* ─── Live Pulse Indicator ───────────────────────── */
+@keyframes livePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0, 253, 193, 0.6); }
+    50%       { box-shadow: 0 0 0 6px rgba(0, 253, 193, 0); }
+}
+.animate-pulse {
+    animation: livePulse 1.8s ease-in-out infinite !important;
+}
+
+/* ─── Metric Number Shine ────────────────────────── */
+@keyframes numberShine {
+    0%   { text-shadow: 0 0 0 transparent; }
+    50%  { text-shadow: 0 0 18px rgba(0, 250, 191, 0.45); }
+    100% { text-shadow: 0 0 0 transparent; }
+}
+.glass-card .text-5xl,
+.glass-card h3 {
+    animation: numberShine 3.5s ease-in-out infinite;
+}
+
+/* ─── Progress Bar Fill Animation ───────────────── */
+@keyframes barFill {
+    from { width: 0%; }
+    to   { /* inherits the width from class */ }
+}
+.bg-primary.h-full,
+.bg-primary.block {
+    animation: barFill 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 0.4s;
+}
+
+/* ─── Intelligence Feed Slide In ─────────────────── */
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(32px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ─── Sidebar Link Hover Glow ────────────────────── */
+aside a {
+    transition: all 0.25s ease;
+}
+aside a:hover {
+    text-shadow: 0 0 12px rgba(0,253,193,0.5);
+}
+
+/* ─── Header Border Glow ─────────────────────────── */
+header {
+    border-bottom: 1px solid rgba(0, 253, 193, 0.08) !important;
+    box-shadow: 0 1px 24px rgba(0,250,191,0.04);
+}
+
+/* ─── Chart Area Glow ────────────────────────────── */
+svg path[fill] {
+    filter: drop-shadow(0 4px 12px rgba(0,253,193,0.15));
+}
+
+/* ─── Card Stagger Delays ─────────────────────────── */
+.glass-card:nth-child(1) { animation-delay: 0.05s; }
+.glass-card:nth-child(2) { animation-delay: 0.10s; }
+.glass-card:nth-child(3) { animation-delay: 0.15s; }
+.glass-card:nth-child(4) { animation-delay: 0.20s; }
+
+/* ─── Button Hover Effect ─────────────────────────── */
+button {
+    transition: all 0.2s ease;
+}
+button:hover {
+    filter: brightness(1.15);
+}
+
+/* ─── Scrollbar ───────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0, 250, 191, 0.2); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 250, 191, 0.4); }
