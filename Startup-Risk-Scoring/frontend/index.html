@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RedThread | Login</title>
+    <meta name="description" content="RedThread Sovereign Terminal — Secure login for the startup risk intelligence platform.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        sovereign: {
+                            bg: '#09090b',
+                            card: '#18181b',
+                            border: '#27272a',
+                            'border-hover': '#3f3f46',
+                            muted: '#71717a',
+                            subtle: '#a1a1aa',
+                        },
+                        emerald: {
+                            DEFAULT: '#10b981',
+                            dim: 'rgba(16, 185, 129, 0.15)',
+                            glow: 'rgba(16, 185, 129, 0.4)',
+                        },
+                        crimson: {
+                            DEFAULT: '#ef4444',
+                            dim: 'rgba(239, 68, 68, 0.15)',
+                            glow: 'rgba(239, 68, 68, 0.4)',
+                        },
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+                    },
+                    boxShadow: {
+                        'glow-emerald': '0 0 20px rgba(16, 185, 129, 0.15)',
+                        'card': '0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3)',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 0.6s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(8px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        /* Sovereign Terminal Overrides */
+        body {
+            background: #09090b;
+            color: #fafafa;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        /* Subtle grid pattern overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 48px 48px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Top-edge accent glow */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #10b981, transparent);
+            box-shadow: 0 0 60px 10px rgba(16, 185, 129, 0.06);
+            z-index: 50;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
+    </style>
+</head>
+<body class="bg-sovereign-bg text-zinc-50 antialiased min-h-screen flex items-center justify-center">
+    <div class="relative z-10 w-full max-w-md px-4">
+
+        <!-- ═══ Login Card ═══ -->
+        <div class="bg-sovereign-card border border-sovereign-border rounded-xl p-8 shadow-card animate-fade-in">
+
+            <!-- Branding -->
+            <div class="text-center mb-8">
+                <div class="flex items-center justify-center gap-3 mb-3">
+                    <div class="w-2 h-2 rounded-full bg-emerald animate-pulse-slow shadow-glow-emerald"></div>
+                    <h1 class="text-2xl font-bold tracking-tight text-zinc-100">
+                        Red<span class="text-crimson">Thread</span>
+                    </h1>
+                </div>
+                <p class="text-xs font-mono text-sovereign-muted tracking-[0.25em] uppercase">Sovereign Terminal</p>
+            </div>
+
+            <!-- Auth Form -->
+            <form id="authForm" onsubmit="handleAuth(event, 'login')">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block mb-1.5 text-xs font-mono uppercase tracking-wider text-sovereign-muted">Email</label>
+                        <input type="email" id="email" required
+                            class="w-full px-4 py-3 text-sm bg-sovereign-bg border border-sovereign-border rounded-lg text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-emerald/50 focus:ring-1 focus:ring-emerald/20 transition-all duration-200"
+                            placeholder="you@startup.io">
+                    </div>
+
+                    <div>
+                        <label class="block mb-1.5 text-xs font-mono uppercase tracking-wider text-sovereign-muted">Password</label>
+                        <input type="password" id="password" required
+                            class="w-full px-4 py-3 text-sm bg-sovereign-bg border border-sovereign-border rounded-lg text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-emerald/50 focus:ring-1 focus:ring-emerald/20 transition-all duration-200"
+                            placeholder="••••••••••••">
+                    </div>
+
+                    <div>
+                        <label class="block mb-1.5 text-xs font-mono uppercase tracking-wider text-sovereign-muted">Role <span class="text-zinc-600">(Only needed for Signup)</span></label>
+                        <select id="role"
+                            class="w-full px-4 py-3 text-sm bg-sovereign-bg border border-sovereign-border rounded-lg text-zinc-200 focus:outline-none focus:border-emerald/50 focus:ring-1 focus:ring-emerald/20 transition-all duration-200 cursor-pointer">
+                            <option value="founder">Founder</option>
+                            <option value="investor">Investor</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-6 space-y-3">
+                    <button type="submit"
+                        class="w-full py-3 text-sm font-semibold bg-zinc-50 text-sovereign-bg rounded-lg hover:bg-zinc-200 transition-all duration-200 cursor-pointer tracking-wide uppercase">
+                        Log In
+                    </button>
+                    <button type="button" onclick="handleAuth(event, 'signup')"
+                        class="w-full py-3 text-sm font-medium text-sovereign-subtle border border-sovereign-border rounded-lg hover:bg-zinc-800/60 hover:border-sovereign-border-hover hover:text-zinc-200 transition-all duration-200 cursor-pointer">
+                        Create Account
+                    </button>
+                </div>
+            </form>
+
+            <!-- Bottom detail -->
+            <div class="mt-6 pt-5 border-t border-sovereign-border text-center">
+                <p class="text-[11px] font-mono text-sovereign-muted tracking-wider">ENCRYPTED • ZERO-TRUST • v2.0</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="auth.js"></script>
+</body>
+</html>

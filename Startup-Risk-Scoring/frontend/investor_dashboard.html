@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RedThread | Portfolio Intelligence</title>
+    <meta name="description" content="RedThread Sovereign Terminal — Investor Portfolio Intelligence for startup risk ecosystem analysis.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        sovereign: {
+                            bg: '#09090b',
+                            card: '#18181b',
+                            border: '#27272a',
+                            'border-hover': '#3f3f46',
+                            muted: '#71717a',
+                            subtle: '#a1a1aa',
+                            surface: '#0f0f12',
+                        },
+                        emerald: {
+                            DEFAULT: '#10b981',
+                            dim: 'rgba(16, 185, 129, 0.12)',
+                            glow: 'rgba(16, 185, 129, 0.4)',
+                        },
+                        crimson: {
+                            DEFAULT: '#ef4444',
+                            dim: 'rgba(239, 68, 68, 0.12)',
+                            glow: 'rgba(239, 68, 68, 0.4)',
+                        },
+                        amber: {
+                            DEFAULT: '#f59e0b',
+                            dim: 'rgba(245, 158, 11, 0.12)',
+                        },
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+                    },
+                    boxShadow: {
+                        'glow-emerald': '0 0 20px rgba(16, 185, 129, 0.15)',
+                        'glow-crimson': '0 0 20px rgba(239, 68, 68, 0.15)',
+                        'card': '0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3)',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'pulse-alert': 'pulseAlert 2s ease-in-out infinite',
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'slide-up': 'slideUp 0.3s ease-out forwards',
+                        'slide-right': 'slideRight 0.4s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(8px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        slideRight: {
+                            '0%': { opacity: '0', transform: 'translateX(-8px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        },
+                        pulseAlert: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.6' },
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        /* ═══ Sovereign Terminal — Base Layer ═══ */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: #09090b;
+            color: #fafafa;
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow: hidden;
+        }
+
+        /* Micro grid texture */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+            background-size: 32px 32px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Top scanline glow */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #10b981 30%, #10b981 70%, transparent);
+            box-shadow: 0 0 30px 4px rgba(16, 185, 129, 0.06);
+            z-index: 100;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 2px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+        /* Sidebar icon hover */
+        .sidebar-icon {
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .sidebar-icon::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 50%;
+            transform: translateY(-50%);
+            width: 2px; height: 0;
+            background: #10b981;
+            border-radius: 1px;
+            transition: height 0.2s ease;
+        }
+        .sidebar-icon:hover::before,
+        .sidebar-icon.active::before {
+            height: 20px;
+        }
+        .sidebar-icon:hover, .sidebar-icon.active {
+            color: #fafafa;
+        }
+
+        /* Risk cell heat colors */
+        .risk-low { color: #10b981; background: rgba(16, 185, 129, 0.08); }
+        .risk-mid { color: #f59e0b; background: rgba(245, 158, 11, 0.08); }
+        .risk-high { color: #ef4444; background: rgba(239, 68, 68, 0.08); }
+        .risk-critical { color: #ef4444; background: rgba(239, 68, 68, 0.15); animation: pulseAlert 2s ease-in-out infinite; }
+
+        /* Alert card left-border glow */
+        .alert-card-critical { border-left: 2px solid #ef4444; }
+        .alert-card-warning { border-left: 2px solid #f59e0b; }
+        .alert-card-info { border-left: 2px solid #3b82f6; }
+
+        /* Tab active state */
+        .tab-active {
+            color: #fafafa;
+            border-bottom: 2px solid #10b981;
+        }
+
+        /* Portfolio table rows */
+        #portfolioTable tbody tr,
+        #leaderboardTable tbody tr {
+            transition: background 0.15s ease;
+        }
+        #portfolioTable tbody tr:hover,
+        #leaderboardTable tbody tr:hover {
+            background: rgba(39, 39, 42, 0.4);
+        }
+        #portfolioTable tbody td,
+        #leaderboardTable tbody td {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+        }
+
+        /* Hidden utility (needed for JS compatibility) */
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="relative z-10 flex h-screen w-screen">
+
+        <!-- ══════════════════════════════════════════════ -->
+        <!-- LEFT SIDEBAR — Command Rail                    -->
+        <!-- ══════════════════════════════════════════════ -->
+        <aside class="w-16 flex-shrink-0 bg-sovereign-bg border-r border-sovereign-border flex flex-col items-center py-5 gap-1">
+            <!-- Logo Mark -->
+            <div class="mb-6 flex flex-col items-center gap-1.5">
+                <div class="w-8 h-8 rounded-lg bg-sovereign-card border border-sovereign-border flex items-center justify-center">
+                    <span class="text-crimson font-bold text-sm font-mono">R</span>
+                </div>
+                <div class="w-1 h-1 rounded-full bg-emerald animate-pulse-slow"></div>
+            </div>
+
+            <!-- Nav Icons -->
+            <nav class="flex flex-col items-center gap-2 flex-1">
+                <a href="#" title="Overview" class="sidebar-icon active w-10 h-10 flex items-center justify-center rounded-lg text-zinc-400 hover:bg-sovereign-card">
+                    <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
+                    </svg>
+                </a>
+                <a href="#" title="Risk Heatmap" class="sidebar-icon w-10 h-10 flex items-center justify-center rounded-lg text-zinc-500 hover:bg-sovereign-card">
+                    <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 00.495-7.467 5.99 5.99 0 00-1.925 3.546 5.974 5.974 0 01-2.133-1A3.75 3.75 0 0012 18z"/>
+                    </svg>
+                </a>
+                <a href="#" title="Alerts" class="sidebar-icon w-10 h-10 flex items-center justify-center rounded-lg text-zinc-500 hover:bg-sovereign-card">
+                    <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+                    </svg>
+                </a>
+                <a href="#" title="Settings" class="sidebar-icon w-10 h-10 flex items-center justify-center rounded-lg text-zinc-500 hover:bg-sovereign-card">
+                    <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </a>
+            </nav>
+
+            <!-- Bottom: Logout -->
+            <div class="mt-auto flex flex-col items-center gap-3">
+                <div class="w-8 h-px bg-sovereign-border"></div>
+                <button onclick="logout()" title="Logout" class="w-10 h-10 flex items-center justify-center rounded-lg text-zinc-600 hover:text-crimson hover:bg-crimson-dim transition-all duration-200 cursor-pointer">
+                    <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
+                    </svg>
+                </button>
+            </div>
+        </aside>
+
+
+        <!-- ══════════════════════════════════════════════ -->
+        <!-- MAIN CENTER PANEL — Data Surface               -->
+        <!-- ══════════════════════════════════════════════ -->
+        <main class="flex-1 overflow-y-auto bg-sovereign-bg">
+            <div id="investorSection" class="px-6 py-5">
+
+                <!-- ─── Top Bar ─── -->
+                <div class="flex items-center justify-between mb-6 animate-fade-in">
+                    <div class="flex items-center gap-5">
+                        <div class="flex items-center gap-2.5">
+                            <h1 class="text-lg font-bold tracking-tight text-zinc-100">
+                                Red<span class="text-crimson">Thread</span>
+                            </h1>
+                            <span class="text-[10px] font-mono text-sovereign-muted tracking-[0.2em] uppercase">Terminal</span>
+                        </div>
+                        <div class="h-4 w-px bg-sovereign-border"></div>
+                        <!-- Lane Tabs -->
+                        <div class="flex items-center gap-0">
+                            <button class="tab-active px-3 py-1.5 text-xs font-medium tracking-wide transition-colors duration-200">Overview</button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-300 tracking-wide transition-colors duration-200 border-b-2 border-transparent">Positions</button>
+                            <button class="px-3 py-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-300 tracking-wide transition-colors duration-200 border-b-2 border-transparent">Analytics</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <p id="userRoleBadge" class="px-2.5 py-1 text-[10px] font-semibold font-mono uppercase tracking-wider rounded-md border border-violet-500/25 bg-violet-500/10 text-violet-400">Investor</p>
+                        <!-- Search -->
+                        <div class="relative">
+                            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+                            </svg>
+                            <input type="text" placeholder="Search startups…"
+                                class="w-52 pl-9 pr-3 py-2 text-xs font-mono bg-sovereign-card border border-sovereign-border rounded-lg text-zinc-300 placeholder-zinc-600 focus:outline-none focus:border-sovereign-border-hover transition-all duration-200">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ─── Hero Metrics Row ─── -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6 animate-slide-up">
+                    <!-- Average Runway -->
+                    <div class="bg-sovereign-card border border-sovereign-border rounded-lg p-4 hover:border-sovereign-border-hover transition-colors duration-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-mono uppercase tracking-widest text-sovereign-muted">Avg Runway</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald animate-pulse-slow"></span>
+                        </div>
+                        <div class="flex items-baseline gap-1.5">
+                            <span class="text-2xl font-bold font-mono text-emerald">18.4</span>
+                            <span class="text-xs font-mono text-sovereign-muted">Mo</span>
+                        </div>
+                        <div class="mt-2 flex items-center gap-1">
+                            <svg class="w-3 h-3 text-emerald" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.577 4.878a.75.75 0 01.919-.53l4.78 1.281a.75.75 0 01.531.919l-1.281 4.78a.75.75 0 01-1.449-.387l.81-3.022a19.407 19.407 0 00-5.594 5.203.75.75 0 01-1.139.093L7 10.06l-4.72 4.72a.75.75 0 01-1.06-1.06l5.25-5.25a.75.75 0 011.06 0l3.074 3.073a20.923 20.923 0 015.545-4.93l-3.003.806a.75.75 0 01-.388-1.45z" clip-rule="evenodd"/></svg>
+                            <span class="text-[10px] font-mono text-emerald">+2.1 vs Q3</span>
+                        </div>
+                    </div>
+
+                    <!-- Capital Deployed -->
+                    <div class="bg-sovereign-card border border-sovereign-border rounded-lg p-4 hover:border-sovereign-border-hover transition-colors duration-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-mono uppercase tracking-widest text-sovereign-muted">Capital Out</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span>
+                        </div>
+                        <div class="flex items-baseline gap-1.5">
+                            <span class="text-2xl font-bold font-mono text-zinc-100">$4.2</span>
+                            <span class="text-xs font-mono text-sovereign-muted">M</span>
+                        </div>
+                        <div class="mt-2 flex items-center gap-1">
+                            <span class="text-[10px] font-mono text-sovereign-muted">Across 7 positions</span>
+                        </div>
+                    </div>
+
+                    <!-- Portfolio Risk Index -->
+                    <div class="bg-sovereign-card border border-sovereign-border rounded-lg p-4 hover:border-sovereign-border-hover transition-colors duration-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-mono uppercase tracking-widest text-sovereign-muted">Risk Index</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                        </div>
+                        <div class="flex items-baseline gap-1.5">
+                            <span class="text-2xl font-bold font-mono text-amber-400">62.3</span>
+                            <span class="text-xs font-mono text-sovereign-muted">/100</span>
+                        </div>
+                        <div class="mt-2 flex items-center gap-1">
+                            <svg class="w-3 h-3 text-crimson" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M1.22 5.222a.75.75 0 011.06 0L7 9.942l3.768-3.769a.75.75 0 011.113.058 20.908 20.908 0 013.813 7.254l1.574-2.727a.75.75 0 011.3.75l-2.475 4.286a.75.75 0 01-1.025.275l-4.287-2.475a.75.75 0 01.75-1.3l2.71 1.565a19.422 19.422 0 00-3.013-6.024L7.53 11.533a.75.75 0 01-1.06 0l-5.25-5.25a.75.75 0 010-1.06z" clip-rule="evenodd"/></svg>
+                            <span class="text-[10px] font-mono text-crimson">+8.7 elevated</span>
+                        </div>
+                    </div>
+
+                    <!-- Active Alerts -->
+                    <div class="bg-sovereign-card border border-sovereign-border rounded-lg p-4 hover:border-sovereign-border-hover transition-colors duration-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-mono uppercase tracking-widest text-sovereign-muted">Active Alerts</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-crimson animate-pulse-alert"></span>
+                        </div>
+                        <div class="flex items-baseline gap-1.5">
+                            <span class="text-2xl font-bold font-mono text-crimson">3</span>
+                            <span class="text-xs font-mono text-sovereign-muted">critical</span>
+                        </div>
+                        <div class="mt-2 flex items-center gap-1">
+                            <span class="text-[10px] font-mono text-sovereign-muted">2 warning • 1 info</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ─── Risk Telemetry Grid ─── -->
+                <div class="bg-sovereign-card border border-sovereign-border rounded-lg mb-6 animate-slide-up" style="animation-delay: 0.1s;">
+                    <div class="flex items-center justify-between px-5 py-3.5 border-b border-sovereign-border">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-1 h-4 rounded-full bg-crimson"></div>
+                            <h2 class="text-sm font-semibold text-zinc-200 tracking-tight">Risk Telemetry Matrix</h2>
+                        </div>
+                        <span class="text-[10px] font-mono text-sovereign-muted tracking-wider">REAL-TIME</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table id="portfolioTable" class="w-full text-left">
+                            <thead>
+                                <tr class="bg-sovereign-surface">
+                                    <th class="px-5 py-3 text-[10px] font-mono font-semibold uppercase tracking-[0.15em] text-sovereign-muted border-b border-sovereign-border whitespace-nowrap">Startup</th>
+                                    <th class="px-5 py-3 text-[10px] font-mono font-semibold uppercase tracking-[0.15em] text-sovereign-muted border-b border-sovereign-border whitespace-nowrap">Stage</th>
+                                    <th class="px-5 py-3 text-[10px] font-mono font-semibold uppercase tracking-[0.15em] text-sovereign-muted border-b border-sovereign-border whitespace-nowrap">Composite</th>
+                                    <th class="px-5 py-3 text-[10px] font-mono font-semibold uppercase tracking-[0.15em] text-sovereign-muted border-b border-sovereign-border whitespace-nowrap">Behavioral</th>
+                                    <th class="px-5 py-3 text-[10px] font-mono font-semibold uppercase tracking-[0.15em] text-sovereign-muted border-b border-sovereign-border whitespace-nowrap">Org Health</th>
+                                    <th class="px-5 py-3 text-[10px] font-mono font-semibold uppercase tracking-[0.15em] text-sovereign-muted border-b border-sovereign-border whitespace-nowrap">Churn</th>
+                                    <th class="px-5 py-3 text-[10px] font-mono font-semibold uppercase tracking-[0.15em] text-sovereign-muted border-b border-sovereign-border whitespace-nowrap">Financial</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-sovereign-border">
+                                <!-- Dynamically populated by investor_app.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ─── Asset Ledger / Leaderboard ─── -->
+                <div class="bg-sovereign-card border border-sovereign-border rounded-lg animate-slide-up" style="animation-delay: 0.2s;">
+                    <div class="flex items-center justify-between px-5 py-3.5 border-b border-sovereign-border">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-1 h-4 rounded-full bg-emerald"></div>
+                            <h2 class="text-sm font-semibold text-zinc-200 tracking-tight">Asset Ledger</h2>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 text-[9px] font-mono uppercase tracking-wider rounded bg-emerald-dim text-emerald border border-emerald/15">Ranked</span>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table id="leaderboardTable" class="w-full text-left">
+                            <thead>
+                                <tr class="bg-sovereign-surface">
+                                    <th class="px-5 py-3 text-[10px] font-mono font-semibold uppercase tracking-[0.15em] text-sovereign-muted border-b border-sovereign-border w-16">#</th>
+                                    <th class="px-5 py-3 text-[10px] font-mono font-semibold uppercase tracking-[0.15em] text-sovereign-muted border-b border-sovereign-border">Entity</th>
+                                    <th class="px-5 py-3 text-[10px] font-mono font-semibold uppercase tracking-[0.15em] text-sovereign-muted border-b border-sovereign-border">Risk Score</th>
+                                    <th class="px-5 py-3 text-[10px] font-mono font-semibold uppercase tracking-[0.15em] text-sovereign-muted border-b border-sovereign-border">Signal</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-sovereign-border">
+                                <!-- Dynamically populated by investor_app.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+
+        <!-- ══════════════════════════════════════════════ -->
+        <!-- RIGHT SIDEBAR — Urgency Telemetry Feed         -->
+        <!-- ══════════════════════════════════════════════ -->
+        <aside class="w-80 flex-shrink-0 bg-sovereign-surface border-l border-sovereign-border overflow-y-auto">
+            <div class="px-4 py-5">
+
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-5 animate-fade-in">
+                    <div class="flex items-center gap-2">
+                        <div class="w-1.5 h-1.5 rounded-full bg-crimson animate-pulse-alert"></div>
+                        <h2 class="text-xs font-semibold uppercase tracking-[0.15em] text-zinc-300">Urgency Feed</h2>
+                    </div>
+                    <span class="text-[10px] font-mono text-sovereign-muted">6 signals</span>
+                </div>
+
+                <!-- Alert Cards -->
+                <div class="space-y-2.5">
+
+                    <!-- CRITICAL: CEO Burnout -->
+                    <div class="alert-card-critical bg-sovereign-card rounded-lg p-3.5 animate-slide-right" style="animation-delay: 0.05s;">
+                        <div class="flex items-start justify-between mb-1.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 text-[8px] font-mono font-bold uppercase tracking-wider rounded bg-crimson/20 text-crimson">Critical</span>
+                            </div>
+                            <span class="text-[9px] font-mono text-zinc-600">2m ago</span>
+                        </div>
+                        <p class="text-xs font-medium text-zinc-200 mb-1">CEO Burnout Detected</p>
+                        <p class="text-[11px] text-sovereign-muted leading-relaxed">Slack analysis shows 78% out-of-hours activity for <span class="font-mono text-zinc-400">lifelink-ai</span>. Burnout score exceeded 0.85 threshold.</p>
+                    </div>
+
+                    <!-- CRITICAL: Runway -->
+                    <div class="alert-card-critical bg-sovereign-card rounded-lg p-3.5 animate-slide-right" style="animation-delay: 0.1s;">
+                        <div class="flex items-start justify-between mb-1.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 text-[8px] font-mono font-bold uppercase tracking-wider rounded bg-crimson/20 text-crimson">Critical</span>
+                            </div>
+                            <span class="text-[9px] font-mono text-zinc-600">14m ago</span>
+                        </div>
+                        <p class="text-xs font-medium text-zinc-200 mb-1">Runway &lt; 3 Months</p>
+                        <p class="text-[11px] text-sovereign-muted leading-relaxed"><span class="font-mono text-zinc-400">medichain</span> burn rate accelerating. Current runway at <span class="font-mono text-crimson">2.4 Mo</span>. Immediate bridge required.</p>
+                    </div>
+
+                    <!-- CRITICAL: Churn Spike -->
+                    <div class="alert-card-critical bg-sovereign-card rounded-lg p-3.5 animate-slide-right" style="animation-delay: 0.15s;">
+                        <div class="flex items-start justify-between mb-1.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 text-[8px] font-mono font-bold uppercase tracking-wider rounded bg-crimson/20 text-crimson">Critical</span>
+                            </div>
+                            <span class="text-[9px] font-mono text-zinc-600">38m ago</span>
+                        </div>
+                        <p class="text-xs font-medium text-zinc-200 mb-1">Revenue Churn Spike</p>
+                        <p class="text-[11px] text-sovereign-muted leading-relaxed">MRR for <span class="font-mono text-zinc-400">stackpilot</span> dropped <span class="font-mono text-crimson">-18%</span> MoM. 3 enterprise accounts churned.</p>
+                    </div>
+
+                    <!-- WARNING: Execution -->
+                    <div class="alert-card-warning bg-sovereign-card rounded-lg p-3.5 animate-slide-right" style="animation-delay: 0.2s;">
+                        <div class="flex items-start justify-between mb-1.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 text-[8px] font-mono font-bold uppercase tracking-wider rounded bg-amber/20 text-amber-400">Warning</span>
+                            </div>
+                            <span class="text-[9px] font-mono text-zinc-600">1h ago</span>
+                        </div>
+                        <p class="text-xs font-medium text-zinc-200 mb-1">Execution Velocity Declining</p>
+                        <p class="text-[11px] text-sovereign-muted leading-relaxed">PR merge time for <span class="font-mono text-zinc-400">lifelink-ai</span> increased to <span class="font-mono text-amber-400">4.2 days</span> avg. Engineering throughput down 34%.</p>
+                    </div>
+
+                    <!-- WARNING: Deal Aging -->
+                    <div class="alert-card-warning bg-sovereign-card rounded-lg p-3.5 animate-slide-right" style="animation-delay: 0.25s;">
+                        <div class="flex items-start justify-between mb-1.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 text-[8px] font-mono font-bold uppercase tracking-wider rounded bg-amber/20 text-amber-400">Warning</span>
+                            </div>
+                            <span class="text-[9px] font-mono text-zinc-600">2h ago</span>
+                        </div>
+                        <p class="text-xs font-medium text-zinc-200 mb-1">Pipeline Stagnation</p>
+                        <p class="text-[11px] text-sovereign-muted leading-relaxed">Deal aging score for <span class="font-mono text-zinc-400">medichain</span> at <span class="font-mono text-amber-400">0.72</span>. Sales pipeline shows no new enterprise leads in 45 days.</p>
+                    </div>
+
+                    <!-- INFO -->
+                    <div class="alert-card-info bg-sovereign-card rounded-lg p-3.5 animate-slide-right" style="animation-delay: 0.3s;">
+                        <div class="flex items-start justify-between mb-1.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 text-[8px] font-mono font-bold uppercase tracking-wider rounded bg-blue-500/15 text-blue-400">Info</span>
+                            </div>
+                            <span class="text-[9px] font-mono text-zinc-600">3h ago</span>
+                        </div>
+                        <p class="text-xs font-medium text-zinc-200 mb-1">New Snapshot Ingested</p>
+                        <p class="text-[11px] text-sovereign-muted leading-relaxed"><span class="font-mono text-zinc-400">vaultedge</span> submitted Q4 metrics. Composite risk score improved to <span class="font-mono text-emerald">38.2</span>.</p>
+                    </div>
+
+                </div>
+
+                <!-- Bottom Status -->
+                <div class="mt-6 pt-4 border-t border-sovereign-border">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[9px] font-mono text-zinc-600 tracking-wider uppercase">Last sync</span>
+                        <span class="text-[9px] font-mono text-sovereign-muted">12s ago</span>
+                    </div>
+                    <div class="mt-2 flex items-center gap-1.5">
+                        <div class="w-1 h-1 rounded-full bg-emerald animate-pulse-slow"></div>
+                        <span class="text-[9px] font-mono text-sovereign-muted tracking-wider">MONITORING ACTIVE</span>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="investor_app.js"></script>
+</body>
+</html>

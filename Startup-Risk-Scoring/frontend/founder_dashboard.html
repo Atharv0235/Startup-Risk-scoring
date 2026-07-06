@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RedThread | Mission Control</title>
+    <meta name="description" content="RedThread Mission Control — Founder command center for startup risk intelligence, metric submission, and health monitoring.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        sovereign: {
+                            bg: '#09090b',
+                            card: '#18181b',
+                            border: '#27272a',
+                            'border-hover': '#3f3f46',
+                            muted: '#71717a',
+                            subtle: '#a1a1aa',
+                            surface: '#0f0f12',
+                        },
+                        emerald: {
+                            DEFAULT: '#10b981',
+                            dim: 'rgba(16, 185, 129, 0.12)',
+                            glow: 'rgba(16, 185, 129, 0.4)',
+                        },
+                        crimson: {
+                            DEFAULT: '#ef4444',
+                            dim: 'rgba(239, 68, 68, 0.12)',
+                            glow: 'rgba(239, 68, 68, 0.4)',
+                        },
+                        amber: {
+                            DEFAULT: '#f59e0b',
+                            dim: 'rgba(245, 158, 11, 0.12)',
+                        },
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+                    },
+                    boxShadow: {
+                        'glow-emerald': '0 0 20px rgba(16, 185, 129, 0.15)',
+                        'glow-crimson': '0 0 20px rgba(239, 68, 68, 0.15)',
+                        'glow-amber': '0 0 20px rgba(245, 158, 11, 0.15)',
+                        'card': '0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3)',
+                        'card-hover': '0 4px 12px rgba(0, 0, 0, 0.5), 0 16px 40px rgba(0, 0, 0, 0.4)',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'slide-up': 'slideUp 0.3s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(8px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* ═══ Mission Control — Base Layer ═══ */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: #09090b;
+            color: #fafafa;
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow: hidden;
+        }
+
+        /* Micro grid texture */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+            background-size: 32px 32px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Top scanline glow */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #10b981 30%, #10b981 70%, transparent);
+            box-shadow: 0 0 30px 4px rgba(16, 185, 129, 0.06);
+            z-index: 100;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 2px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+        /* Sidebar nav link */
+        .sidebar-link {
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .sidebar-link::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 2px;
+            background: transparent;
+            border-radius: 1px;
+            transition: background 0.2s ease;
+        }
+        .sidebar-link:hover::before,
+        .sidebar-link.active::before {
+            background: #10b981;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            color: #fafafa;
+            background: rgba(16, 185, 129, 0.06);
+        }
+
+        /* Terminal input — bottom border only, dark bg */
+        .terminal-input {
+            background: #09090b;
+            border: none;
+            border-bottom: 1px solid #27272a;
+            border-radius: 0;
+            color: #e4e4e7;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            padding: 12px 4px;
+            width: 100%;
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .terminal-input::placeholder {
+            color: #3f3f46;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .terminal-input:focus {
+            border-bottom-color: #10b981;
+            box-shadow: 0 2px 8px -2px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Select variant */
+        .terminal-select {
+            background: #09090b;
+            border: none;
+            border-bottom: 1px solid #27272a;
+            border-radius: 0;
+            color: #e4e4e7;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            padding: 12px 4px;
+            width: 100%;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            -webkit-appearance: none;
+        }
+        .terminal-select:focus {
+            border-bottom-color: #10b981;
+            box-shadow: 0 2px 8px -2px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Tab active state */
+        .tab-active {
+            color: #fafafa;
+            border-bottom: 2px solid #10b981;
+        }
+
+        /* Hidden utility */
+        .hidden { display: none !important; }
+
+        /* Metric card glow on hover */
+        .metric-card {
+            transition: all 0.25s ease;
+        }
+        .metric-card:hover {
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="relative z-10 flex h-screen w-screen">
+
+        <!-- ══════════════════════════════════════════════ -->
+        <!-- LEFT SIDEBAR — Mission Navigation              -->
+        <!-- ══════════════════════════════════════════════ -->
+        <aside class="w-64 flex-shrink-0 bg-sovereign-surface border-r border-sovereign-border flex flex-col">
+
+            <!-- Brand & Startup Name -->
+            <div class="px-5 py-5 border-b border-sovereign-border">
+                <div class="flex items-center gap-2.5 mb-3">
+                    <div class="w-8 h-8 rounded-lg bg-sovereign-card border border-sovereign-border flex items-center justify-center">
+                        <span class="text-crimson font-bold text-sm font-mono">R</span>
+                    </div>
+                    <div>
+                        <h1 class="text-sm font-bold tracking-tight text-zinc-100">
+                            Red<span class="text-crimson">Thread</span>
+                        </h1>
+                        <p class="text-[9px] font-mono text-sovereign-muted tracking-[0.2em] uppercase">Mission Control</p>
+                    </div>
+                </div>
+                <!-- Active Project -->
+                <div class="mt-3 px-3 py-2.5 bg-sovereign-card rounded-lg border border-sovereign-border">
+                    <div class="flex items-center gap-2 mb-1">
+                        <div class="w-1.5 h-1.5 rounded-full bg-emerald animate-pulse-slow"></div>
+                        <span class="text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Active Project</span>
+                    </div>
+                    <p class="text-sm font-semibold text-zinc-200 truncate" id="activeProjectName">—</p>
+                    <p id="userRoleBadge" class="mt-1 inline-block px-2 py-0.5 text-[9px] font-semibold font-mono uppercase tracking-wider rounded bg-emerald-dim text-emerald border border-emerald/20">Founder</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 px-3 py-4 space-y-1">
+                <span class="block px-3 mb-2 text-[9px] font-mono uppercase tracking-[0.2em] text-sovereign-muted">Navigation</span>
+                <a href="#" class="sidebar-link active flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-zinc-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+                    <span>Overview</span>
+                </a>
+                <a href="#" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-zinc-500">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>Financials</span>
+                </a>
+                <a href="#" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-zinc-500">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17l-5.384-3.19A2.625 2.625 0 015.25 9.75V8.25A2.625 2.625 0 017.875 5.625h8.25A2.625 2.625 0 0118.75 8.25v1.5a2.625 2.625 0 01-.786 2.229l-5.384 3.19a1.875 1.875 0 01-2.16 0z"/></svg>
+                    <span>Operations</span>
+                </a>
+                <a href="#" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-zinc-500">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
+                    <span>Network</span>
+                </a>
+
+                <div class="mt-5 pt-4 border-t border-sovereign-border">
+                    <span class="block px-3 mb-2 text-[9px] font-mono uppercase tracking-[0.2em] text-sovereign-muted">Quick Actions</span>
+                    <a href="#registrationSection" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-zinc-500">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                        <span>Register Project</span>
+                    </a>
+                    <a href="#founderSection" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-zinc-500">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+                        <span>Submit Metrics</span>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="px-4 py-4 border-t border-sovereign-border">
+                <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-medium text-zinc-500 rounded-lg border border-sovereign-border hover:text-crimson hover:border-crimson/30 hover:bg-crimson-dim transition-all duration-200 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
+                    <span>Logout</span>
+                </button>
+                <div class="mt-3 flex items-center gap-1.5 justify-center">
+                    <div class="w-1 h-1 rounded-full bg-emerald animate-pulse-slow"></div>
+                    <span class="text-[8px] font-mono text-zinc-600 tracking-wider uppercase">Engine Online</span>
+                </div>
+            </div>
+        </aside>
+
+
+        <!-- ══════════════════════════════════════════════ -->
+        <!-- MAIN CONTENT — Mission Data Surface            -->
+        <!-- ══════════════════════════════════════════════ -->
+        <main class="flex-1 overflow-y-auto bg-sovereign-bg">
+            <div class="px-8 py-6">
+
+                <!-- ─── Top Nav Bar ─── -->
+                <div class="flex items-center justify-between mb-7 animate-fade-in">
+                    <div class="flex items-center gap-0">
+                        <button class="tab-active px-4 py-2 text-xs font-medium tracking-wide">Overview</button>
+                        <button class="px-4 py-2 text-xs font-medium text-zinc-500 hover:text-zinc-300 tracking-wide border-b-2 border-transparent transition-colors duration-200">Financials</button>
+                        <button class="px-4 py-2 text-xs font-medium text-zinc-500 hover:text-zinc-300 tracking-wide border-b-2 border-transparent transition-colors duration-200">Operations</button>
+                        <button class="px-4 py-2 text-xs font-medium text-zinc-500 hover:text-zinc-300 tracking-wide border-b-2 border-transparent transition-colors duration-200">Reports</button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-[10px] font-mono text-sovereign-muted tracking-wider">LAST SYNC: <span class="text-zinc-400">12s ago</span></span>
+                        <div class="w-px h-4 bg-sovereign-border"></div>
+                        <span class="text-[10px] font-mono text-emerald tracking-wider flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald animate-pulse-slow"></span>
+                            LIVE
+                        </span>
+                    </div>
+                </div>
+
+                <!-- ─── Hero Metric Cards ─── -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8 animate-slide-up">
+                    <!-- Runway -->
+                    <div class="metric-card bg-sovereign-card border border-sovereign-border rounded-xl p-5 hover:border-emerald/25 hover:shadow-glow-emerald">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] font-mono uppercase tracking-[0.15em] text-sovereign-muted">Runway</span>
+                            <svg class="w-4 h-4 text-emerald/60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <div class="flex items-baseline gap-1.5">
+                            <span class="text-3xl font-bold font-mono text-emerald">18.4</span>
+                            <span class="text-sm font-mono text-sovereign-muted">Mo</span>
+                        </div>
+                        <div class="mt-2 flex items-center gap-1.5">
+                            <svg class="w-3 h-3 text-emerald" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.577 4.878a.75.75 0 01.919-.53l4.78 1.281a.75.75 0 01.531.919l-1.281 4.78a.75.75 0 01-1.449-.387l.81-3.022a19.407 19.407 0 00-5.594 5.203.75.75 0 01-1.139.093L7 10.06l-4.72 4.72a.75.75 0 01-1.06-1.06l5.25-5.25a.75.75 0 011.06 0l3.074 3.073a20.923 20.923 0 015.545-4.93l-3.003.806a.75.75 0 01-.388-1.45z" clip-rule="evenodd"/></svg>
+                            <span class="text-[10px] font-mono text-emerald">+2.1 vs last quarter</span>
+                        </div>
+                    </div>
+
+                    <!-- Burn Rate -->
+                    <div class="metric-card bg-sovereign-card border border-sovereign-border rounded-xl p-5 hover:border-amber-400/25 hover:shadow-glow-amber">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] font-mono uppercase tracking-[0.15em] text-sovereign-muted">Burn Rate</span>
+                            <svg class="w-4 h-4 text-amber-400/60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z"/></svg>
+                        </div>
+                        <div class="flex items-baseline gap-1.5">
+                            <span class="text-sm font-mono text-sovereign-muted">$</span>
+                            <span class="text-3xl font-bold font-mono text-amber-400">24.5</span>
+                            <span class="text-sm font-mono text-sovereign-muted">K/mo</span>
+                        </div>
+                        <div class="mt-2 flex items-center gap-1.5">
+                            <span class="text-[10px] font-mono text-sovereign-muted">Volatility: 0.08</span>
+                        </div>
+                    </div>
+
+                    <!-- Current ARR -->
+                    <div class="metric-card bg-sovereign-card border border-sovereign-border rounded-xl p-5 hover:border-violet-400/25">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] font-mono uppercase tracking-[0.15em] text-sovereign-muted">Current ARR</span>
+                            <svg class="w-4 h-4 text-violet-400/60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/></svg>
+                        </div>
+                        <div class="flex items-baseline gap-1.5">
+                            <span class="text-sm font-mono text-sovereign-muted">$</span>
+                            <span class="text-3xl font-bold font-mono text-violet-400">182</span>
+                            <span class="text-sm font-mono text-sovereign-muted">K</span>
+                        </div>
+                        <div class="mt-2 flex items-center gap-1.5">
+                            <svg class="w-3 h-3 text-emerald" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.577 4.878a.75.75 0 01.919-.53l4.78 1.281a.75.75 0 01.531.919l-1.281 4.78a.75.75 0 01-1.449-.387l.81-3.022a19.407 19.407 0 00-5.594 5.203.75.75 0 01-1.139.093L7 10.06l-4.72 4.72a.75.75 0 01-1.06-1.06l5.25-5.25a.75.75 0 011.06 0l3.074 3.073a20.923 20.923 0 015.545-4.93l-3.003.806a.75.75 0 01-.388-1.45z" clip-rule="evenodd"/></svg>
+                            <span class="text-[10px] font-mono text-emerald">+12% MoM growth</span>
+                        </div>
+                    </div>
+
+                    <!-- Health Score — Prominent -->
+                    <div class="metric-card bg-sovereign-card border border-emerald/20 rounded-xl p-5 hover:border-emerald/40 hover:shadow-glow-emerald relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-24 h-24 bg-emerald/5 rounded-full blur-2xl -translate-y-6 translate-x-6"></div>
+                        <div class="relative">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-[10px] font-mono uppercase tracking-[0.15em] text-sovereign-muted">Health Score</span>
+                                <span class="px-1.5 py-0.5 text-[8px] font-mono font-bold uppercase tracking-wider rounded bg-emerald-dim text-emerald border border-emerald/15">Live</span>
+                            </div>
+                            <div class="flex items-baseline gap-1">
+                                <span class="text-4xl font-bold font-mono text-emerald">72</span>
+                                <span class="text-lg font-mono text-sovereign-muted">/100</span>
+                            </div>
+                            <div class="mt-3 w-full h-1.5 bg-sovereign-bg rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-emerald/60 to-emerald rounded-full" style="width: 72%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- ═══════════════════════════════════════ -->
+                <!-- SECTION: Register New Project           -->
+                <!-- ═══════════════════════════════════════ -->
+                <div id="registrationSection" class="bg-sovereign-card border border-sovereign-border rounded-xl p-6 mb-6 animate-slide-up" style="animation-delay: 0.05s;">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-1 h-4 rounded-full bg-emerald"></div>
+                            <h2 class="text-sm font-semibold text-zinc-200 tracking-tight">Register New Project</h2>
+                        </div>
+                        <span class="px-2 py-0.5 text-[9px] font-mono uppercase tracking-wider rounded bg-emerald-dim text-emerald border border-emerald/15">Step 1</span>
+                    </div>
+                    <p class="text-xs text-sovereign-muted mb-5">Register your startup before submitting metrics. Use a slug like <span class="font-mono text-zinc-400">lifelink-ai</span> or <span class="font-mono text-zinc-400">medichain</span>.</p>
+
+                    <form id="registrationForm">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-5">
+                            <div>
+                                <label class="block mb-1.5 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Startup Slug</label>
+                                <input type="text" id="reg_startup_id" placeholder="lifelink-ai" required class="terminal-input">
+                            </div>
+                            <div>
+                                <label class="block mb-1.5 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Startup Name</label>
+                                <input type="text" id="reg_name" placeholder="LifeLink AI" required class="terminal-input">
+                            </div>
+                            <div>
+                                <label class="block mb-1.5 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Stage</label>
+                                <select id="reg_stage" required class="terminal-select">
+                                    <option value="" disabled selected>Select Stage</option>
+                                    <option value="Seed">Seed</option>
+                                    <option value="Series A">Series A</option>
+                                    <option value="Series B">Series B</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="px-8 py-3 text-xs font-semibold font-mono uppercase tracking-wider bg-emerald hover:bg-emerald/90 text-white rounded-lg transition-all duration-200 hover:shadow-glow-emerald cursor-pointer">
+                            Register Project →
+                        </button>
+                    </form>
+                </div>
+
+
+                <!-- ═══════════════════════════════════════ -->
+                <!-- SECTION: Submit Startup Metrics         -->
+                <!-- ═══════════════════════════════════════ -->
+                <div id="founderSection" class="bg-sovereign-card border border-sovereign-border rounded-xl p-6 mb-6 animate-slide-up" style="animation-delay: 0.1s;">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-1 h-4 rounded-full bg-violet-400"></div>
+                            <h2 class="text-sm font-semibold text-zinc-200 tracking-tight">Submit Startup Metrics</h2>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <a href="#" id="autoFillBtn" class="px-2.5 py-1 text-[9px] font-mono uppercase tracking-wider text-emerald hover:text-emerald/80 border border-emerald/20 hover:border-emerald/40 rounded-md transition-all duration-200 cursor-pointer">
+                                Auto-Fill Mock
+                            </a>
+                            <span class="px-2 py-0.5 text-[9px] font-mono uppercase tracking-wider rounded bg-violet-500/10 text-violet-400 border border-violet-500/15">Step 2</span>
+                        </div>
+                    </div>
+
+                    <form id="riskForm">
+
+                        <!-- ── Target Configuration ── -->
+                        <div class="mb-8">
+                            <h3 class="text-[10px] font-mono uppercase tracking-[0.15em] text-sovereign-muted mb-4 flex items-center gap-2">
+                                <span class="w-2 h-px bg-sovereign-border"></span>
+                                Target Configuration
+                                <span class="flex-1 h-px bg-sovereign-border"></span>
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block mb-1.5 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Startup ID</label>
+                                    <input type="text" id="startup_id" placeholder="lifelink-ai" required class="terminal-input">
+                                </div>
+                                <div>
+                                    <label class="block mb-1.5 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Funding Stage</label>
+                                    <select id="stage" required class="terminal-select">
+                                        <option value="Seed">Seed Stage</option>
+                                        <option value="Series A">Series A</option>
+                                        <option value="Series B">Series B</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ── Live Integrations ── -->
+                        <div class="mb-8">
+                            <h3 class="text-[10px] font-mono uppercase tracking-[0.15em] text-sovereign-muted mb-4 flex items-center gap-2">
+                                <span class="w-2 h-px bg-sovereign-border"></span>
+                                Live Integrations
+                                <span class="flex-1 h-px bg-sovereign-border"></span>
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+                                <!-- GitHub -->
+                                <div class="space-y-4">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="text-sm">🐙</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider text-sky-400">GitHub</span>
+                                        <span class="text-[9px] font-mono text-zinc-600">— Execution Velocity</span>
+                                    </div>
+                                    <div>
+                                        <label class="block mb-1 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Repository</label>
+                                        <input type="text" id="github_repo" placeholder="facebook/react" required class="terminal-input">
+                                    </div>
+                                    <div>
+                                        <label class="block mb-1 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">PAT Token</label>
+                                        <input type="password" id="github_token" placeholder="ghp_xxxxxxxxxxxx" class="terminal-input">
+                                    </div>
+                                </div>
+
+                                <!-- Stripe -->
+                                <div class="space-y-4">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="text-sm">💳</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider text-violet-400">Stripe</span>
+                                        <span class="text-[9px] font-mono text-zinc-600">— MRR, Burn, Growth</span>
+                                    </div>
+                                    <div>
+                                        <label class="block mb-1 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Secret Key</label>
+                                        <input type="password" id="stripe_secret_key" placeholder="sk_test_xxxxxxxxxx" required class="terminal-input">
+                                    </div>
+                                </div>
+
+                                <!-- Slack -->
+                                <div class="space-y-4">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="text-sm">💬</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider text-pink-400">Slack</span>
+                                        <span class="text-[9px] font-mono text-zinc-600">— Burnout & Stability</span>
+                                    </div>
+                                    <div>
+                                        <label class="block mb-1 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Bot Token</label>
+                                        <input type="password" id="slack_bot_token" placeholder="xoxb-xxxxxxxxxxxx" class="terminal-input">
+                                    </div>
+                                </div>
+
+                                <!-- OpenAI -->
+                                <div class="space-y-4">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="text-sm">🧠</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider text-emerald">OpenAI</span>
+                                        <span class="text-[9px] font-mono text-zinc-600">— LLM Analysis</span>
+                                    </div>
+                                    <div>
+                                        <label class="block mb-1 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">API Key</label>
+                                        <input type="password" id="openai_api_key" placeholder="sk-xxxxxxxxxxxx" class="terminal-input">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ── Manual Override ── -->
+                        <div class="mb-6">
+                            <label class="inline-flex items-center gap-2.5 cursor-pointer group">
+                                <input type="checkbox" id="toggleManualOverride"
+                                    class="w-3.5 h-3.5 rounded border-sovereign-border bg-sovereign-bg accent-emerald cursor-pointer">
+                                <span class="text-xs font-medium text-zinc-400 group-hover:text-zinc-300 transition-colors">Show Manual Metric Override</span>
+                                <span class="text-[10px] font-mono text-zinc-600">(Fallback)</span>
+                            </label>
+                        </div>
+
+                        <!-- Manual Metrics Panel -->
+                        <div id="manualMetricsSection" class="hidden mb-8">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-[10px] font-mono uppercase tracking-[0.15em] text-sovereign-muted flex items-center gap-2">
+                                    <span class="w-2 h-px bg-sovereign-border"></span>
+                                    Manual Metric Override
+                                    <span class="flex-1 h-px bg-sovereign-border"></span>
+                                </h3>
+                                <a href="#" id="autoFillManualBtn" class="px-2.5 py-1 text-[9px] font-mono uppercase tracking-wider text-amber-400 hover:text-amber-300 border border-amber-400/20 hover:border-amber-400/40 rounded-md transition-all duration-200 cursor-pointer">
+                                    Auto-Fill
+                                </a>
+                            </div>
+
+                            <!-- Behavioral Signals -->
+                            <div class="mb-6">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <div class="w-1 h-3 rounded-full bg-pink-400"></div>
+                                    <span class="text-[10px] font-mono uppercase tracking-wider text-pink-400">Behavioral Signals</span>
+                                </div>
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                                    <div>
+                                        <label class="block mb-1 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Burnout <span class="text-zinc-600">0-1</span></label>
+                                        <input type="number" step="0.01" id="burnout_score" placeholder="0.45" value="0.5" class="terminal-input">
+                                    </div>
+                                    <div>
+                                        <label class="block mb-1 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Stability <span class="text-zinc-600">0-1</span></label>
+                                        <input type="number" step="0.01" id="stability_score" placeholder="0.80" value="0.5" class="terminal-input">
+                                    </div>
+                                    <div>
+                                        <label class="block mb-1 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Exec Velocity <span class="text-zinc-600">0-1</span></label>
+                                        <input type="number" step="0.01" id="execution_velocity" placeholder="0.90" value="0.5" class="terminal-input">
+                                    </div>
+                                    <div>
+                                        <label class="block mb-1 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Attrition <span class="text-zinc-600">0-1</span></label>
+                                        <input type="number" step="0.01" id="attrition_risk" placeholder="0.15" value="0.5" class="terminal-input">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Financial Signals -->
+                            <div class="mb-6">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <div class="w-1 h-3 rounded-full bg-amber-400"></div>
+                                    <span class="text-[10px] font-mono uppercase tracking-wider text-amber-400">Financial Signals</span>
+                                </div>
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                                    <div>
+                                        <label class="block mb-1 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Pipeline Vel. <span class="text-zinc-600">0-1</span></label>
+                                        <input type="number" step="0.01" id="pipeline_velocity" placeholder="0.50" value="0.5" class="terminal-input">
+                                    </div>
+                                    <div>
+                                        <label class="block mb-1 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Deal Aging <span class="text-zinc-600">0-1</span></label>
+                                        <input type="number" step="0.01" id="deal_aging_score" placeholder="0.20" value="0.5" class="terminal-input">
+                                    </div>
+                                    <div>
+                                        <label class="block mb-1 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Monthly Burn <span class="text-zinc-600">$</span></label>
+                                        <input type="number" id="monthly_burn" placeholder="15000" value="10000" class="terminal-input">
+                                    </div>
+                                    <div>
+                                        <label class="block mb-1 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Runway <span class="text-zinc-600">Mo</span></label>
+                                        <input type="number" step="0.1" id="runway_months" placeholder="18.5" value="12" class="terminal-input">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Burn & Growth -->
+                            <div>
+                                <div class="flex items-center gap-2 mb-3">
+                                    <div class="w-1 h-3 rounded-full bg-sky-400"></div>
+                                    <span class="text-[10px] font-mono uppercase tracking-wider text-sky-400">Burn & Growth</span>
+                                </div>
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                                    <div>
+                                        <label class="block mb-1 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">Burn Volatility</label>
+                                        <input type="number" step="0.01" id="burn_volatility" placeholder="0.05" value="0.1" class="terminal-input">
+                                    </div>
+                                    <div>
+                                        <label class="block mb-1 text-[10px] font-mono uppercase tracking-wider text-sovereign-muted">MRR Growth</label>
+                                        <input type="number" step="0.01" id="mrr_growth_rate" placeholder="0.12" value="0.0" class="terminal-input">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit"
+                            class="w-full py-4 text-sm font-bold font-mono uppercase tracking-[0.15em] bg-zinc-100 text-sovereign-bg rounded-lg hover:bg-white transition-all duration-200 cursor-pointer shadow-card hover:shadow-card-hover">
+                            ▶ Analyze Risk Architecture
+                        </button>
+                    </form>
+
+
+                    <!-- ═══ Results Panel ═══ -->
+                    <div id="result" class="hidden mt-8">
+                        <!-- Score Hero -->
+                        <div class="bg-sovereign-bg border border-sovereign-border rounded-xl p-8 mb-6">
+                            <div class="flex items-center justify-center gap-10">
+                                <div class="text-center">
+                                    <h4 class="text-[10px] font-mono uppercase tracking-[0.2em] text-sovereign-muted mb-3">RedThread Risk Score</h4>
+                                    <h1 id="finalScore" class="text-8xl font-bold font-mono text-crimson drop-shadow-[0_0_40px_rgba(239,68,68,0.35)]">0</h1>
+                                    <div class="mt-3 mx-auto w-48 h-1.5 bg-sovereign-card rounded-full overflow-hidden">
+                                        <div class="h-full bg-gradient-to-r from-emerald via-amber-400 to-crimson rounded-full" style="width: 85%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chart -->
+                        <div class="bg-sovereign-bg border border-sovereign-border rounded-xl p-6 mb-6">
+                            <div class="flex items-center gap-2.5 mb-4">
+                                <div class="w-1 h-4 rounded-full bg-crimson"></div>
+                                <h3 class="text-sm font-semibold text-zinc-200">Risk Score Timeline</h3>
+                            </div>
+                            <div class="w-full" style="height: 280px; position: relative;">
+                                <canvas id="riskChart" style="width: 100% !important; height: 100% !important;"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Risk Insights -->
+                        <div id="riskInsights" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-sovereign-bg border border-sovereign-border rounded-xl p-5" style="border-left: 2px solid #ef4444;">
+                                <h4 class="text-xs font-semibold text-crimson flex items-center gap-2 mb-3">
+                                    <span>🚨</span> Risk Drivers
+                                </h4>
+                                <ul id="driverList" class="space-y-1.5 text-xs text-sovereign-subtle font-mono"></ul>
+                            </div>
+
+                            <div class="bg-sovereign-bg border border-sovereign-border rounded-xl p-5" style="border-left: 2px solid #f59e0b;">
+                                <h4 class="text-xs font-semibold text-amber-400 flex items-center gap-2 mb-3">
+                                    <span>💡</span> Root Cause
+                                </h4>
+                                <p id="riskExplanation" class="text-xs text-sovereign-muted leading-relaxed"></p>
+                            </div>
+
+                            <div class="bg-sovereign-bg border border-sovereign-border rounded-xl p-5" style="border-left: 2px solid #10b981;">
+                                <h4 class="text-xs font-semibold text-emerald flex items-center gap-2 mb-3">
+                                    <span>✅</span> Actions
+                                </h4>
+                                <p id="riskRecommendations" class="text-xs text-sovereign-muted leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Bottom spacer for scrolling comfort -->
+                <div class="h-8"></div>
+            </div>
+        </main>
+
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="founder_app.js"></script>
+</body>
+</html>
